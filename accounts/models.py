@@ -27,9 +27,9 @@ class UserProfile(models.Model):
         blank=True,
         null=True
     )
-    timezone = models.CharField(
+    city = models.CharField(
         max_length=50,
-        default='Europe/Sofia'
+        blank=True,
     )
     email_notifications = models.BooleanField(
         default=True
