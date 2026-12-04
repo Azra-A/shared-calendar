@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.core.validators import MinLengthValidator
 from django.db import models
 
@@ -56,3 +57,12 @@ class Event(models.Model):
 
     def __str__(self):
         return f"{self.title} ({self.calendar.title})"
+
+    def clean(self):
+        super().clean()
+        if self.start_time and self.end_time and self.end_time <= self.start_time:
+            raise ValidationError({'end_time': 'End time must be after the start time.'})
+
+    @property
+    def going_count(self):
+        return self.rsvps.filter(response='going').count()

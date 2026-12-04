@@ -69,3 +69,12 @@ class SharedCalendar(models.Model):
 
     def __str__(self):
         return self.title
+
+    @property
+    def member_count(self):
+        return self.members.count()
+
+    @property
+    def upcoming_events_count(self):
+        from django.utils import timezone
+        return self.events.filter(start_time__gte=timezone.now()).count()
