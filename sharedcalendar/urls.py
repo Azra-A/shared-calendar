@@ -21,9 +21,15 @@ from django.urls import path, include
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', include('common.urls')),
     path('accounts/', include('accounts.urls')),
-
+    path('calendars/', include('calendars.urls')),
+    path('events/', include('events.urls')),
+    path('invitations/', include('invitations.urls')),
 ]
+
+handler404 = 'common.views.custom_404'
+handler500 = 'common.views.custom_500'
 
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
