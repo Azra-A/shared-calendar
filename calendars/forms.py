@@ -5,11 +5,10 @@ from calendars.models import SharedCalendar
 class CalendarCreateForm(forms.ModelForm):
     class Meta:
         model = SharedCalendar
-        fields = ('title', 'description', 'category', 'city', 'is_public')
+        fields = ('title', 'description', 'category', 'is_public')
         widgets = {
             'title': forms.TextInput(attrs={'placeholder': 'e.g., SoftUni Study Group'}),
             'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'What is this calendar for?'}),
-            'city': forms.TextInput(attrs={'placeholder': 'Optional city (e.g., Varna)'}),
         }
 
 
@@ -18,7 +17,7 @@ class CalendarEditForm(forms.ModelForm):
 
     class Meta:
         model = SharedCalendar
-        fields = ('owner_username', 'title', 'description', 'category', 'city', 'is_public')
+        fields = ('owner_username', 'title', 'description', 'category', 'is_public')
         widgets = {
             'description': forms.Textarea(attrs={'rows': 3}),
         }

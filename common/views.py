@@ -16,16 +16,13 @@ class HomeView(TemplateView):
             calendar__is_public=True,
             start_time__gte=timezone.now(),
         ).order_by('start_time')[:5]
+
         if self.request.user.is_authenticated and getattr(self.request.user, 'profile', None) and self.request.user.profile.city:
             context['local_calendars'] = SharedCalendar.objects.filter(
                 is_public=True,
-                city__iexact=self.request.user.profile.city,
+                owner__profile__city__iexact=self.request.user.profile.city,
             )[:4]
         return context
-
-
-class AboutView(TemplateView):
-    template_name = 'common/about.html'
 
 
 def custom_404(request, exception):
