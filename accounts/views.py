@@ -32,7 +32,7 @@ class UserLogoutView(LogoutView):
 
 class ProfileDetailView(LoginRequiredMixin, DetailView):
     model = UserProfile
-    template_name = 'accounts/profile_detail.html'
+    template_name = 'accounts/profile-detail.html'
     context_object_name = 'profile'
 
     def get_object(self, queryset=None):
@@ -43,7 +43,7 @@ class ProfileDetailView(LoginRequiredMixin, DetailView):
 class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     model = UserProfile
     form_class = ProfileEditForm
-    template_name = 'accounts/profile_edit.html'
+    template_name = 'accounts/profile-edit.html'
     success_url = reverse_lazy('profile-detail')
 
     def get_object(self, queryset=None):
@@ -53,7 +53,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
 
 class ProfileDeleteView(LoginRequiredMixin, DeleteView):
     model = CustomUser
-    template_name = 'accounts/profile_delete.html'
+    template_name = 'accounts/profile-delete.html'
     success_url = reverse_lazy('home')
 
     def get_object(self, queryset=None):

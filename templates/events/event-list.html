@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Upcoming Events - SharedCalendar{% endblock %}
+{% block content %}
+    <header class="page-heading mb-4">
+        <div class="section-kicker">Shared plans in motion</div>
+        <h1 class="section-heading mb-1">Upcoming events</h1>
+        <p class="text-muted mb-0">See what's coming up across public group calendars.</p>
+    </header>
+    {% if events %}
+        <div class="calendar-agenda">
+            {% for event in events %}
+                <a class="agenda-item" href="{% url 'event-detail' event.pk %}">
+            <div class="agenda-date">
+                <strong>{{ event.start_time|date:"d" }}</strong>
+                <span>{{ event.start_time|date:"M" }}</span>
+            </div>
+            <div class="agenda-content">
+                <div class="section-kicker mb-1">{{ event.calendar.title }}</div>
+                <h2 class="h5 mb-1">{{ event.title }}</h2>
+                <div class="agenda-meta">
+                    {{ event.start_time|date:"D, M j \a\t H:i" }}
+                    {% if event.location %}
+                        <span class="mx-2">&middot;</span>{{ event.location }}
+                    {% endif %}
+                </div>
+            </div>
+            <span class="agenda-arrow" aria-hidden="true">&rarr;</span></a>
+            {% endfor %}
+        </div>
+        {% if is_paginated %}
+            <nav class="d-flex justify-content-between align-items-center mt-4" aria-label="Event pages">
+                <span class="text-muted small">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                <div class="d-flex gap-2">
+                    {% if page_obj.has_previous %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+                    {% endif %}
+                    {% if page_obj.has_next %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}">Next</a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    {% else %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">&#128197;</span>
+            <div>
+                <strong>No public events scheduled yet</strong>
+                <p class="mb-0">When groups add events to public calendars, they'll appear here.</p>
+            </div>
+            <a href="{% url 'calendar-list' %}" class="btn btn-sm btn-primary">Explore calendars</a>
+        </div>
+    {% endif %}
+{% endblock %}

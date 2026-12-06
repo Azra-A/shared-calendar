@@ -9,7 +9,7 @@ from common.mixins import OwnerRequiredMixin
 
 class CalendarListView(ListView):
     model = SharedCalendar
-    template_name = 'calendars/calendar_list.html'
+    template_name = 'calendars/calendar-list.html'
     context_object_name = 'calendars'
     paginate_by = 9
 
@@ -39,7 +39,7 @@ class CalendarListView(ListView):
 
 class CalendarDetailView(DetailView):
     model = SharedCalendar
-    template_name = 'calendars/calendar_detail.html'
+    template_name = 'calendars/calendar-detail.html'
     context_object_name = 'calendar'
 
     def get_context_data(self, **kwargs):
@@ -51,7 +51,7 @@ class CalendarDetailView(DetailView):
 class CalendarCreateView(LoginRequiredMixin, CreateView):
     model = SharedCalendar
     form_class = CalendarCreateForm
-    template_name = 'calendars/calendar_form.html'
+    template_name = 'calendars/calendar-create.html'
     success_url = reverse_lazy('calendar-list')
 
     def form_valid(self, form):
@@ -64,7 +64,7 @@ class CalendarCreateView(LoginRequiredMixin, CreateView):
 class CalendarUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
     model = SharedCalendar
     form_class = CalendarEditForm
-    template_name = 'calendars/calendar_form.html'
+    template_name = 'calendars/calendar-edit.html'
 
     def get_success_url(self):
         return reverse_lazy('calendar-detail', kwargs={'pk': self.object.pk})
@@ -72,5 +72,5 @@ class CalendarUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
 
 class CalendarDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     model = SharedCalendar
-    template_name = 'calendars/calendar_confirm_delete.html'
+    template_name = 'calendars/calendar-delete.html'
     success_url = reverse_lazy('calendar-list')

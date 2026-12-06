@@ -7,7 +7,7 @@ class CalendarCreateForm(forms.ModelForm):
         model = SharedCalendar
         fields = ('title', 'description', 'category', 'is_public')
         widgets = {
-            'title': forms.TextInput(attrs={'placeholder': 'e.g., SoftUni Study Group'}),
+            'title': forms.TextInput(attrs={'placeholder': 'e.g. Django Study Group'}),
             'description': forms.Textarea(attrs={'rows': 3, 'placeholder': 'What is this calendar for?'}),
         }
 

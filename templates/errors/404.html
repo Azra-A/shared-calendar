@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block title %}Page Not Found (404){% endblock %}
+
+{% block content %}
+    <div class="text-center py-5">
+        <div class="section-kicker">A little detour</div>
+        <h1 class="display-1 fw-bold">404</h1>
+        <p class="lead text-muted">The page or calendar you are looking for isn't here. Let's get you back to your plans.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary mt-2">Back to Home</a>
+    </div>
+{% endblock %}

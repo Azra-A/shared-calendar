@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Invitation - SharedCalendar{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <section class="card confirm-card">
+                <div class="card-body p-4 p-md-5">
+                    <div class="confirm-icon" aria-hidden="true">!</div>
+                    <div class="section-kicker">Invitation settings</div>
+                    <h1 class="h3 section-heading">Cancel this invitation?</h1>
+                    <p class="text-muted">
+                        This will remove the invitation sent to <strong>{{ object.invitee.username }}</strong>
+                        for <strong>{{ object.calendar.title }}</strong>. They will no longer be able to accept it.
+                    </p>
+                    <form method="post" class="d-flex flex-wrap gap-2 mt-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Cancel invitation</button>
+                        <a href="{% url 'invitation-list' %}" class="btn btn-outline-secondary">Keep invitation</a>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

@@ -13,7 +13,7 @@ from invitations.models import RSVP
 
 class EventListView(ListView):
     model = Event
-    template_name = 'events/event_list.html'
+    template_name = 'events/event-list.html'
     context_object_name = 'events'
     paginate_by = 10
 
@@ -23,7 +23,7 @@ class EventListView(ListView):
 
 class EventDetailView(DetailView):
     model = Event
-    template_name = 'events/event_detail.html'
+    template_name = 'events/event-detail.html'
     context_object_name = 'event'
 
     def get_context_data(self, **kwargs):
@@ -38,7 +38,7 @@ class EventDetailView(DetailView):
 class EventCreateView(LoginRequiredMixin, CreateView):
     model = Event
     form_class = EventForm
-    template_name = 'events/event_form.html'
+    template_name = 'events/event-create.html'
 
     def dispatch(self, request, *args, **kwargs):
         self.calendar = get_object_or_404(SharedCalendar, pk=kwargs['calendar_pk'])
@@ -56,7 +56,7 @@ class EventCreateView(LoginRequiredMixin, CreateView):
 class EventUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
     model = Event
     form_class = EventForm
-    template_name = 'events/event_form.html'
+    template_name = 'events/event-edit.html'
     owner_field = 'creator'
 
     def get_success_url(self):
@@ -65,7 +65,7 @@ class EventUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
 
 class EventDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     model = Event
-    template_name = 'events/event_confirm_delete.html'
+    template_name = 'events/event-delete.html'
     owner_field = 'creator'
 
     def get_success_url(self):

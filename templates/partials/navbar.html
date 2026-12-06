@@ -1,0 +1,53 @@
+{% load calendar_extras %}
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-brand-custom shadow-sm">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="{% url 'home' %}">
+            <span class="brand-calendar" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            SharedCalendar
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'calendar-list' %}">Calendars</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="{% url 'event-list' %}">Events</a>
+                </li>
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'invitation-list' %}">
+                            Invitations
+                            {% pending_invitations_count user as invite_count %}
+                            {% if invite_count > 0 %}
+                                <span class="badge rounded-pill bg-warning text-dark ms-1">{{ invite_count }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endif %}
+            </ul>
+
+            <div class="d-flex align-items-center gap-2 nav-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'calendar-create' %}" class="btn btn-sm btn-light fw-semibold">
+                        <span aria-hidden="true">+</span> New Calendar
+                    </a>
+                    <a href="{% url 'profile-detail' %}" class="btn btn-sm btn-outline-light">
+                        {{ user.username }}
+                    </a>
+                    <form method="post" action="{% url 'logout' %}" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-warning">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-sm btn-outline-light">Login</a>
+                    <a href="{% url 'register' %}" class="btn btn-sm btn-light fw-semibold">Join</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</nav>

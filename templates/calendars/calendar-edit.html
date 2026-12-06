@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit {{ object.title }} - SharedCalendar{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <header class="form-intro mb-3">
+                <div class="section-kicker">Calendar settings</div>
+                <h1 class="section-heading">Update your group calendar</h1>
+                <p class="text-muted mb-0">Change the details or visibility for <strong>{{ object.title }}</strong>.</p>
+            </header>
+            <section class="card">
+                <div class="card-body p-4 p-md-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text">
+                                        {{ field.help_text }}
+                                    </div>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ field.errors|striptags }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <div class="form-hint mb-4">
+                            <strong>Visibility</strong>
+                            <span>Public calendars can be discovered by everyone. Private calendars are for the group you invite.</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Save changes</button>
+                            <a href="{% url 'calendar-detail' object.pk %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}

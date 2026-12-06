@@ -1,0 +1,140 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - SharedCalendar{% endblock %}
+
+{% block content %}
+    <section class="hero-banner position-relative p-4 p-md-5 mb-5">
+        <div class="row align-items-center g-5 position-relative">
+            <div class="col-lg-7">
+                <div class="hero-eyebrow mb-3">One schedule, everyone in sync</div>
+                <h1 class="fw-bold mb-3">Make plans that bring everyone together.</h1>
+                <p class="fs-5 mb-4">
+                    Share calendars with your group, keep track of what's coming up, and make sure nobody misses the moments you planned together.
+                </p>
+                <a href="{% url 'calendar-list' %}" class="btn btn-light btn-lg me-2">
+                    Find a calendar <span aria-hidden="true"></span>
+                </a>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'calendar-create' %}" class="btn btn-outline-light btn-lg">Start a group calendar</a>
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-outline-light btn-lg">Create your account</a>
+                {% endif %}
+                <div class="hero-note mt-4">
+                    <span class="hero-note-dot"></span> Shared with your group. Organized in one place.
+                </div>
+            </div>
+
+            <div class="col-lg-5 d-none d-md-block">
+                <div class="schedule-preview" aria-label="Illustration of a shared weekly schedule">
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div>
+                            <div class="schedule-label">GROUP CALENDAR</div>
+                            <div class="schedule-title">The week ahead</div>
+                        </div>
+                        <div class="group-avatars" aria-hidden="true">
+                            <span>A</span><span>M</span><span>J</span><b>+2</b>
+                        </div>
+                    </div>
+                    <div class="schedule-days">
+                        <span>MON<strong>12</strong></span>
+                        <span class="active">TUE<strong>13</strong></span>
+                        <span>WED<strong>14</strong></span>
+                        <span>THU<strong>15</strong></span>
+                        <span>FRI<strong>16</strong></span>
+                    </div>
+                    <div class="schedule-event event-green">
+                        <span class="schedule-time">10:00</span>
+                        <span class="schedule-event-name">Team check-in<small>Planning group</small></span>
+                        <i></i>
+                    </div>
+                    <div class="schedule-event event-gold">
+                        <span class="schedule-time">14:30</span>
+                        <span class="schedule-event-name">Dinner together<small>Family calendar</small></span>
+                        <i></i>
+                    </div>
+                    <div class="schedule-event event-blue">
+                        <span class="schedule-time">18:00</span>
+                        <span class="schedule-event-name">Practice<small>Weekend crew</small></span>
+                        <i></i>
+                    </div>
+                    <div class="schedule-shared">
+                        <span aria-hidden="true">&#10003;</span> Everyone sees the latest plan
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="section-kicker">Open to everyone</div>
+                    <h3 class="section-heading mb-0">Calendars to explore</h3>
+                </div>
+                <a href="{% url 'calendar-list' %}" class="small text-decoration-none">View all</a>
+            </div>
+
+            {% if featured_calendars %}
+                <div class="row g-3">
+                    {% for calendar in featured_calendars %}
+                        <div class="col-md-6">
+                            <div class="card card-hover h-100">
+                                <div class="card-body">
+                                    <span class="badge badge-soft-indigo mb-2">{{ calendar.category|default:"Community" }}</span>
+                                    <h5 class="card-title">{{ calendar.title }}</h5>
+                                    <p class="card-text text-muted small">{{ calendar.description|truncatewords:18 }}</p>
+                                </div>
+                                <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between align-items-center">
+                                    <small class="text-muted">Hosted by {{ calendar.owner.username }}</small>
+                                    <a href="{% url 'calendar-detail' calendar.pk %}" class="btn btn-sm btn-outline-primary">View calendar</a>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true">&#128197;</span>
+                    <div>
+                        <strong>Your group could be first</strong>
+                        <p class="mb-0">Create a shared calendar and invite everyone who needs to stay in the loop.</p>
+                    </div>
+                    <a href="{% if user.is_authenticated %}{% url 'calendar-create' %}{% else %}{% url 'register' %}{% endif %}" class="btn btn-sm btn-primary">Start a calendar</a>
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="section-kicker">On the schedule</div>
+                    <h3 class="section-heading mb-0">Upcoming events</h3>
+                </div>
+                <a href="{% url 'event-list' %}" class="small text-decoration-none">View all</a>
+            </div>
+
+            {% if upcoming_events %}
+                <div class="list-group">
+                    {% for event in upcoming_events %}
+                        <a href="{% url 'event-detail' event.pk %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1">{{ event.title }}</h6>
+                                <small class="text-primary">{{ event.start_time|date:"M d, H:i" }}</small>
+                            </div>
+                            <small class="text-muted">{{ event.calendar.title }}</small>
+                        </a>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <span class="empty-icon" aria-hidden="true">&#128197;</span>
+                    <div>
+                        <strong>Nothing on the board yet</strong>
+                        <p class="mb-0">Upcoming events from public calendars will show up here.</p>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock %}

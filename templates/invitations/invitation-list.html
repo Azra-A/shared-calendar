@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block title %}Calendar Invitations - SharedCalendar{% endblock %}
+
+{% block content %}
+    <header class="page-heading mb-4">
+        <div class="section-kicker">A group is saving you a spot</div>
+        <h1 class="section-heading mb-1">Your invitations</h1>
+        <p class="text-muted mb-0">Accept an invite to add a shared calendar to your schedule.</p>
+    </header>
+
+    {% if invitations %}
+        <div class="invitation-list">
+            {% for invitation in invitations %}
+                <article class="invitation-card">
+                    <div class="invitation-mark" aria-hidden="true">&#128101;</div>
+                    <div class="invitation-copy">
+                        <span class="section-kicker">Calendar invitation</span>
+                        <h2 class="h5 mb-1">{{ invitation.calendar.title }}</h2>
+                        <p class="text-muted small mb-2">{{ invitation.sender.username }} invited you to join this group calendar.</p>
+                        <div class="invitation-meta">
+                            {{ invitation.calendar.category|default:"Community" }}
+                            <span class="mx-2">&middot;</span>
+                            {{ invitation.calendar.member_count }} current member{{ invitation.calendar.member_count|pluralize }}
+                        </div>
+                    </div>
+                    <div class="invitation-actions">
+                        <form method="post" action="{% url 'invitation-respond' invitation.pk 'accept' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-primary" type="submit">Accept invite</button>
+                        </form>
+                        <form method="post" action="{% url 'invitation-respond' invitation.pk 'decline' %}">
+                            {% csrf_token %}
+                            <button class="btn btn-link text-muted" type="submit">Decline</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <span class="empty-icon" aria-hidden="true">&#128101;</span>
+            <div class="flex-grow-1">
+                <strong>You're all caught up</strong>
+                <p class="mb-0">When someone invites you to a calendar, you'll find it here.</p>
+            </div>
+            <a href="{% url 'calendar-list' %}" class="btn btn-sm btn-primary">Explore calendars</a>
+        </div>
+    {% endif %}
+
+    {% if sent_invitations %}
+        <h2 class="h4 section-heading mt-5 mb-3">Sent invitations</h2>
+        <div class="invitation-list">
+            {% for invitation in sent_invitations %}
+                <article class="invitation-card">
+                    <div class="invitation-mark" aria-hidden="true">&#9993;</div>
+                    <div class="invitation-copy">
+                        <span class="section-kicker">{{ invitation.get_status_display }}</span>
+                        <h3 class="h5 mb-1">{{ invitation.invitee.username }}</h3>
+                        <p class="text-muted small mb-0">
+                            Calendar: <a href="{% url 'calendar-detail' invitation.calendar.pk %}">{{ invitation.calendar.title }}</a>
+                        </p>
+                    </div>
+                    <div class="invitation-actions">
+                        <a href="{% url 'invitation-delete' invitation.pk %}" class="btn btn-sm btn-outline-danger">Cancel invite</a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+{% endblock %}

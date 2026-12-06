@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block title %}Create a Group Calendar - SharedCalendar{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-lg-7">
+            <header class="form-intro mb-3">
+                <div class="section-kicker">Bring everyone into the loop</div>
+                <h1 class="section-heading">Start a group calendar</h1>
+                <p class="text-muted mb-0">Give your group one place to share plans, events and schedule updates.</p>
+            </header>
+            <section class="card">
+                <div class="card-body p-4 p-md-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        {% if form.non_field_errors %}
+                            <div class="alert alert-danger">
+                                {{ form.non_field_errors }}
+                            </div>
+                        {% endif %}
+                        {% for field in form %}
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold" for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}
+                                    <div class="form-text">{{ field.help_text }}</div>
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">{{ field.errors|striptags }}</div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                        <div class="form-hint mb-4"><strong>Choose who can find it</strong>
+                            <span>Public calendars can be discovered by everyone. Private calendars are for the group you invite.</span>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary">Create calendar</button>
+                            <a href="{% url 'calendar-list' %}" class="btn btn-outline-secondary">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </section>
+        </div>
+    </div>
+{% endblock %}
