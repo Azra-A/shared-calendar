@@ -197,3 +197,10 @@ main.container { max-width: 1160px; padding-top: 1.6rem; padding-bottom: 3rem; }
     .invitation-actions form { text-align: left; }
     .calendar-card-meta { flex-wrap: wrap; }
 }
+
+/* Category badge colors */
+.cat-badge-green  { background: var(--sage); color: var(--forest); }
+.cat-badge-yellow { background: #faefd9; color: #7c5318; }
+.cat-badge-blue   { background: #e2ecf5; color: #284b6e; }
+.cat-badge-red    { background: #fbe8e4; color: #8c382d; }
+.cat-badge-gray   { background: #ecefe9; color: #4f5d56; }

@@ -4,7 +4,7 @@ from calendars.models import Category, SharedCalendar
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'color_hex')
+    list_display = ('name', 'color')
     search_fields = ('name',)
 
 

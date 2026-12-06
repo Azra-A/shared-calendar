@@ -4,20 +4,18 @@ from django.db import models
 
 
 class Category(models.Model):
-    name = models.CharField(
-        max_length=50,
-        unique=True,
-        validators=[MinLengthValidator(2)],
-    )
-    color_hex = models.CharField(
-        max_length=7,
-        default='#3788d8',
-        validators=[
-            RegexValidator(
-                regex=r'^#[0-9A-Fa-f]{6}$',
-                message='Enter a valid hex color code (e.g., #3788d8).',
-            )
-        ],
+    class ColorChoices(models.TextChoices):
+        GREEN = 'green', 'Green'
+        YELLOW = 'yellow', 'Yellow'
+        BLUE = 'blue', 'Blue'
+        RED = 'red', 'Red'
+        GRAY = 'gray', 'Gray'
+
+    name = models.CharField(max_length=50, unique=True)
+    color = models.CharField(
+        max_length=20,
+        choices=ColorChoices.choices,
+        default=ColorChoices.GREEN,
     )
 
     class Meta:

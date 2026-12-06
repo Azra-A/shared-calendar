@@ -81,7 +81,7 @@
                         <div class="col-md-6">
                             <div class="card card-hover h-100">
                                 <div class="card-body">
-                                    <span class="badge badge-soft-indigo mb-2">{{ calendar.category|default:"Community" }}</span>
+                                    <span class="badge cat-badge-{{ calendar.category.color|default:'green' }} mb-2">{{ calendar.category|default:"Community" }}</span>
                                     <h5 class="card-title">{{ calendar.title }}</h5>
                                     <p class="card-text text-muted small">{{ calendar.description|truncatewords:18 }}</p>
                                 </div>
