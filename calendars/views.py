@@ -1,9 +1,12 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from rest_framework import generics, permissions
 
 from calendars.forms import CalendarCreateForm, CalendarEditForm
 from calendars.models import Category, SharedCalendar
+from calendars.serializers import SharedCalendarSerializer
+from common.permissions import IsOwnerOrReadOnly
 from common.mixins import OwnerRequiredMixin
 
 
@@ -74,3 +77,21 @@ class CalendarDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
     model = SharedCalendar
     template_name = 'calendars/calendar-delete.html'
     success_url = reverse_lazy('calendar-list')
+
+
+# API
+class CalendarListCreateAPIView(generics.ListCreateAPIView):
+    queryset = SharedCalendar.objects.all()
+    serializer_class = SharedCalendarSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def perform_create(self, serializer):
+        calendar = serializer.save(owner=self.request.user)
+        calendar.members.add(self.request.user)
+
+
+class CalendarDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = SharedCalendar.objects.all()
+    serializer_class = SharedCalendarSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
+

@@ -2,11 +2,14 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from rest_framework import generics, permissions
 
 from calendars.models import SharedCalendar
 from common.mixins import OwnerRequiredMixin
+from common.permissions import IsCreatorOrReadOnly
 from events.forms import EventForm
 from events.models import Event
+from events.serializers import EventSerializer
 from invitations.forms import RSVPForm
 from invitations.models import RSVP
 
@@ -70,3 +73,21 @@ class EventDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
 
     def get_success_url(self):
         return reverse_lazy('calendar-detail', kwargs={'pk': self.object.calendar.pk})
+
+
+# API
+class EventListCreateAPIView(generics.ListCreateAPIView):
+    queryset = Event.objects.all()
+    serializer_class = EventSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def perform_create(self, serializer):
+        serializer.save(creator=self.request.user)
+
+
+class EventDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Event.objects.all()
+    serializer_class = EventSerializer
+    permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsCreatorOrReadOnly]
+
+
