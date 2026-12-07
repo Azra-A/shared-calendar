@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load calendar_extras %}
 
 {% block title %}{{ event.title }} - SharedCalendar{% endblock %}
 
@@ -62,6 +63,12 @@
                     <div class="section-kicker">Make your plans</div>
                     <h2 class="h4 section-heading">Are you coming?</h2>
                     {% if user.is_authenticated %}
+                        {% if user_rsvp %}
+                            <p class="small mb-2">
+                                Current status:
+                                <span class="badge bg-{{ user_rsvp.response|status_badge }}">{{ user_rsvp.get_response_display }}</span>
+                            </p>
+                        {% endif %}
                         <p class="text-muted small">Let the group know if you'll be there.</p>
                         <form method="post" action="{% url 'rsvp-submit' event.pk %}">
                             {% csrf_token %}

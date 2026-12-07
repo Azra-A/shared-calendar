@@ -7,7 +7,7 @@ def create_groups(apps, schema_editor):
     Group = apps.get_model('auth', 'Group')
     Permission = apps.get_model('auth', 'Permission')
 
-    # Content Moderators - can view, change, and delete calendars and events
+    # Content Moderators - can view, change and delete calendars and events
     moderators, _ = Group.objects.get_or_create(name='Content Moderators')
     moderator_perms = Permission.objects.filter(
         content_type__app_label__in=['calendars', 'events'],
