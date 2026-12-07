@@ -8,6 +8,7 @@ from calendars.models import SharedCalendar
 from events.models import Event
 from invitations.forms import InvitationForm, RSVPForm
 from invitations.models import CalendarInvitation, RSVP
+from invitations.tasks import send_invitation_email
 
 
 class InvitationListView(LoginRequiredMixin, ListView):
@@ -35,11 +36,13 @@ class InvitationCreateView(LoginRequiredMixin, CreateView):
 
     def form_valid(self, form):
         invitee = form.cleaned_data['invitee_user']
-        CalendarInvitation.objects.get_or_create(
+        invitation, created = CalendarInvitation.objects.get_or_create(
             calendar=self.calendar,
             invitee=invitee,
             defaults={'sender': self.request.user},
         )
+        if created:
+            send_invitation_email.delay(invitation.id)
         return redirect('calendar-detail', pk=self.calendar.pk)
 
 
