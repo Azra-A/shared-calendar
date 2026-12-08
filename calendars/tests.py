@@ -91,3 +91,28 @@ class CalendarViewsAndAPITests(TestCase):
         response = self.client.get(url)
 
         self.assertEqual(response.status_code, 200)
+
+    def test_calendarDetailView_whenPrivateCalendarAndAnonymous__shouldReturn404(self):
+        private_cal = SharedCalendar.objects.create(
+            title='Private Group',
+            is_public=False,
+            owner=self.owner,
+        )
+        url = reverse('calendar-detail', kwargs={'pk': private_cal.pk})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 404)
+
+    def test_calendarApiListView_whenAnonymous__shouldHidePrivateCalendars(self):
+        SharedCalendar.objects.create(
+            title='Secret Schedule',
+            is_public=False,
+            owner=self.owner,
+        )
+        url = reverse('api-calendar-list')
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'Secret Schedule')

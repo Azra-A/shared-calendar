@@ -89,3 +89,21 @@ class EventViewsAndAPITests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()['title'], 'Django Meetup')
+
+    def test_eventCreateView_whenLoggedInNonMember__shouldReturn403(self):
+        outsider = CustomUser.objects.create_user(
+            username='outsider',
+            email='outsider@example.com',
+            password='pAssw0rd1234',
+        )
+        private_cal = SharedCalendar.objects.create(
+            title='Members Only',
+            is_public=False,
+            owner=self.user,
+        )
+        self.client.force_login(outsider)
+        url = reverse('event-create', kwargs={'calendar_pk': private_cal.pk})
+
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 403)
