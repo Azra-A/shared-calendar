@@ -4,7 +4,15 @@ SharedCalendar is a Django web application for planning together. Users create c
 
 **Live demo:** https://azraa.pythonanywhere.com/
 
-Built as the individual project for the **Django Advanced** course at SoftUni.
+## Demo accounts
+
+Use these to try the live site:
+
+| Username | Password | Notes |
+|---|---|---|
+| demo_user | demo1234 | Regular user (Standard Members) |
+| moderator_user | mode1234 | Content Moderators group |
+| Maria | mariamaria | Regular user |
 
 ---
 
