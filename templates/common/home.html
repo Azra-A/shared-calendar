@@ -65,6 +65,35 @@
         </div>
     </section>
 
+    {% if local_calendars %}
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="section-kicker">Near you</div>
+                    <h3 class="section-heading mb-0">Calendars in {{ user.profile.city }}</h3>
+                </div>
+                <a href="{% url 'calendar-list' %}?city=1" class="small text-decoration-none">View all in {{ user.profile.city }}</a>
+            </div>
+            <div class="row g-3">
+                {% for calendar in local_calendars %}
+                    <div class="col-md-4">
+                        <div class="card card-hover h-100">
+                            <div class="card-body">
+                                <span class="badge cat-badge-{{ calendar.category.color|default:'green' }} mb-2">{{ calendar.category|default:"Community" }}</span>
+                                <h5 class="card-title">{{ calendar.title }}</h5>
+                                <p class="card-text text-muted small">{{ calendar.description|truncatewords:18 }}</p>
+                            </div>
+                            <div class="card-footer bg-transparent border-top-0 d-flex justify-content-between align-items-center">
+                                <small class="text-muted">Hosted by {{ calendar.owner.username }}</small>
+                                <a href="{% url 'calendar-detail' calendar.pk %}" class="btn btn-sm btn-outline-primary">View calendar</a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+    {% endif %}
+
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -100,7 +129,8 @@
                         <strong>Your group could be first</strong>
                         <p class="mb-0">Create a shared calendar and invite everyone who needs to stay in the loop.</p>
                     </div>
-                    <a href="{% if user.is_authenticated %}{% url 'calendar-create' %}{% else %}{% url 'register' %}{% endif %}" class="btn btn-sm btn-primary">Start a calendar</a>
+                    <a href="{% if user.is_authenticated %}{% url 'calendar-create' %}{% else %}{% url 'register' %}{% endif %}"
+                       class="btn btn-sm btn-primary">Start a calendar</a>
                 </div>
             {% endif %}
         </div>

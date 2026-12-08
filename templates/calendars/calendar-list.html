@@ -33,7 +33,19 @@
             </div>
             {% if user.is_authenticated %}
                 <div class="col-md-3">
-                    <div class="filter-note">Browse public calendars and filter by group category.</div>
+                    <label class="form-label" for="calendar-city">Location</label>
+                    {% if user.profile.city %}
+                        <select class="form-select" name="city" id="calendar-city">
+                            <option value="">Everywhere</option>
+                            <option value="1" {% if request.GET.city %}selected{% endif %}>
+                                Near me ({{ user.profile.city }})
+                            </option>
+                        </select>
+                    {% else %}
+                        <div class="filter-note">
+                            <a href="{% url 'profile-edit' %}">Add your city in your profile</a> to filter near you.
+                        </div>
+                    {% endif %}
                 </div>
             {% else %}
                 <div class="col-md-3">
@@ -78,17 +90,15 @@
                 <span class="text-muted small">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
                 <div class="d-flex gap-2">
                     {% if page_obj.has_previous %}
-                        <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}
-                            {% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}
-                            {% if request.GET.category %}&category={{ request.GET.category|urlencode }}{% endif %}">Previous</a>
+                        <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category|urlencode }}{% endif %}{% if request.GET.city %}&city={{ request.GET.city|urlencode }}{% endif %}">Previous</a>
                     {% endif %}
-                    {% if page_obj.has_next %}<a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}
-                        {% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}
-                        {% if request.GET.category %}&category={{ request.GET.category|urlencode }}{% endif %}">Next</a>
+                    {% if page_obj.has_next %}
+                        <a class="btn btn-sm btn-outline-secondary" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q|urlencode }}{% endif %}{% if request.GET.category %}&category={{ request.GET.category|urlencode }}{% endif %}{% if request.GET.city %}&city={{ request.GET.city|urlencode }}{% endif %}">Next</a>
                     {% endif %}
                 </div>
             </nav>
         {% endif %}
+
     {% else %}
         <div class="empty-state">
             <span class="empty-icon" aria-hidden="true">&#128197;</span>
