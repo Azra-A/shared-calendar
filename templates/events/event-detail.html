@@ -29,11 +29,11 @@
                                 <span class="fact-icon" aria-hidden="true">&#9678;</span>
                                 <span><strong>Where</strong><small>{{ event.location }}</small></span>
                             </div>
-                    {% endif %}
-                    <div>
-                        <span class="fact-icon" aria-hidden="true">&#128101;</span>
-                        <span><strong>{{ event.going_count }} going</strong><small>Hosted by {{ event.creator.username }}</small></span>
-                    </div>
+                        {% endif %}
+                        <div>
+                            <span class="fact-icon" aria-hidden="true">&#128101;</span>
+                            <span><strong>{{ event.going_count }} going</strong><small>Hosted by {{ event.creator.username }}</small></span>
+                        </div>
                     </div>
                     {% if event.description %}
                         <div class="event-description"><h2 class="h6">About this event</h2>
@@ -47,12 +47,14 @@
                             {% endfor %}
                         </div>
                     {% endif %}
-                    {% if user == event.creator %}
-                        <div class="d-flex gap-2 mt-4 pt-3 border-top">
-                            <a href="{% url 'event-edit' event.pk %}" class="btn btn-outline-secondary">Edit event</a>
-                            <a href="{% url 'event-delete' event.pk %}" class="btn btn-outline-danger">Delete event</a>
-                        </div>
-                    {% endif %}
+                    {% if user == event.creator or perms.events.delete_event %}
+                      <div class="d-flex gap-2 mt-4 pt-3 border-top">
+                          {% if user == event.creator %}
+                              <a href="{% url 'event-edit' event.pk %}" class="btn btn-outline-secondary">Edit event</a>
+                          {% endif %}
+                          <a href="{% url 'event-delete' event.pk %}" class="btn btn-outline-danger">Delete event</a>
+                      </div>
+                  {% endif %}
                 </div>
             </article>
         </div>
@@ -75,9 +77,9 @@
                             <label class="form-label fw-semibold" for="{{ rsvp_form.response.id_for_label }}">Your response</label>
                             {{ rsvp_form.response }}
                             {% if rsvp_form.response.errors %}
-                            <div class="text-danger small">
-                                {{ rsvp_form.response.errors|striptags }}
-                            </div>
+                                <div class="text-danger small">
+                                    {{ rsvp_form.response.errors|striptags }}
+                                </div>
                             {% endif %}
                             <button class="btn btn-primary w-100 mt-3" type="submit">
                                 {% if user_rsvp %}
@@ -92,7 +94,8 @@
                         <a href="{% url 'login' %}?next={{ request.path|urlencode }}" class="btn btn-primary w-100">Sign in to RSVP</a>
                     {% endif %}
 
-                    <a class="btn btn-link w-100 mt-2 text-decoration-none" href="{% url 'calendar-detail' event.calendar.pk %}">View group calendar</a>
+                    <a class="btn btn-link w-100 mt-2 text-decoration-none" href="{% url 'calendar-detail' event.calendar.pk %}">View group
+                        calendar</a>
                 </div>
             </aside>
         </div>

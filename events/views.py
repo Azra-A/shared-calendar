@@ -1,17 +1,33 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
-from rest_framework import generics, permissions
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
+from rest_framework import generics, permissions, exceptions
 
 from calendars.models import SharedCalendar
-from common.mixins import OwnerRequiredMixin
+from common.mixins import OwnerRequiredMixin, OwnerOrModeratorRequiredMixin
 from common.permissions import IsCreatorOrReadOnly
 from events.forms import EventForm
 from events.models import Event
 from events.serializers import EventSerializer
 from invitations.forms import RSVPForm
 from invitations.models import RSVP
+
+
+def get_accessible_events(user):
+    public_qs = Event.objects.filter(calendar__is_public=True)
+    if user.is_authenticated:
+        owned_qs = Event.objects.filter(calendar__owner=user)
+        member_qs = Event.objects.filter(calendar__members=user)
+        return (public_qs | owned_qs | member_qs).distinct()
+    return public_qs
+
+
+def can_manage_calendar_events(user, calendar):
+    return user.is_authenticated and (
+        calendar.owner_id == user.id or calendar.members.filter(pk=user.pk).exists()
+    )
 
 
 class EventListView(ListView):
@@ -29,6 +45,9 @@ class EventDetailView(DetailView):
     template_name = 'events/event-detail.html'
     context_object_name = 'event'
 
+    def get_queryset(self):
+        return get_accessible_events(self.request.user)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         if self.request.user.is_authenticated:
@@ -45,6 +64,10 @@ class EventCreateView(LoginRequiredMixin, CreateView):
 
     def dispatch(self, request, *args, **kwargs):
         self.calendar = get_object_or_404(SharedCalendar, pk=kwargs['calendar_pk'])
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if not can_manage_calendar_events(request.user, self.calendar):
+            raise PermissionDenied('Only calendar members can create events in this calendar.')
         return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
@@ -66,10 +89,11 @@ class EventUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
         return reverse_lazy('event-detail', kwargs={'pk': self.object.pk})
 
 
-class EventDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
+class EventDeleteView(LoginRequiredMixin, OwnerOrModeratorRequiredMixin, DeleteView):
     model = Event
     template_name = 'events/event-delete.html'
     owner_field = 'creator'
+    moderator_permission = 'events.delete_event'
 
     def get_success_url(self):
         return reverse_lazy('calendar-detail', kwargs={'pk': self.object.calendar.pk})
@@ -77,17 +101,22 @@ class EventDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
 
 # API
 class EventListCreateAPIView(generics.ListCreateAPIView):
-    queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
 
+    def get_queryset(self):
+        return get_accessible_events(self.request.user).order_by('start_time')
+
     def perform_create(self, serializer):
+        calendar = serializer.validated_data.get('calendar')
+        if not can_manage_calendar_events(self.request.user, calendar):
+            raise exceptions.PermissionDenied('Only calendar members can add events to this calendar.')
         serializer.save(creator=self.request.user)
 
 
 class EventDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = Event.objects.all()
     serializer_class = EventSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsCreatorOrReadOnly]
 
-
+    def get_queryset(self):
+        return get_accessible_events(self.request.user)

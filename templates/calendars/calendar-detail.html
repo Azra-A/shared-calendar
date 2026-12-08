@@ -21,13 +21,16 @@
                 <div class="detail-byline">Organized by <strong>{{ calendar.owner.username }}</strong>
                     <span class="mx-2">&middot;</span> {{ calendar.member_count }} member{{ calendar.member_count|pluralize }}</div>
             </div>
-            {% if user == calendar.owner %}
-                <div class="d-flex flex-wrap gap-2"><a href="{% url 'event-create' calendar.pk %}" class="btn btn-primary">+ Add an event</a>
-                    <a href="{% url 'invitation-send' calendar.pk %}" class="btn btn-outline-primary">Invite people</a>
-                    <a href="{% url 'calendar-edit' calendar.pk %}" class="btn btn-outline-secondary">Edit</a>
-                    <a href="{% url 'calendar-delete' calendar.pk %}" class="btn btn-outline-danger">Delete</a>
-                </div>
-            {% endif %}
+            {% if user == calendar.owner or perms.calendars.delete_sharedcalendar %}
+              <div class="d-flex flex-wrap gap-2">
+                  {% if user == calendar.owner %}
+                      <a href="{% url 'event-create' calendar.pk %}" class="btn btn-primary">+ Add an event</a>
+                      <a href="{% url 'invitation-send' calendar.pk %}" class="btn btn-outline-primary">Invite people</a>
+                      <a href="{% url 'calendar-edit' calendar.pk %}" class="btn btn-outline-secondary">Edit</a>
+                  {% endif %}
+                  <a href="{% url 'calendar-delete' calendar.pk %}" class="btn btn-outline-danger">Delete</a>
+              </div>
+          {% endif %}
         </div>
     </section>
 

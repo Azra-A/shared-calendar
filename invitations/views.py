@@ -1,11 +1,12 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
+from django.http import HttpResponseBadRequest
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views import View
-from django.views.generic import CreateView, ListView, DeleteView
+from django.views.generic import ListView, CreateView, DeleteView
 
 from calendars.models import SharedCalendar
-from events.models import Event
+from events.views import get_accessible_events
 from invitations.forms import InvitationForm, RSVPForm
 from invitations.models import CalendarInvitation, RSVP
 from invitations.tasks import send_invitation_email
@@ -65,12 +66,14 @@ class InvitationRespondView(LoginRequiredMixin, View):
         elif action == 'decline':
             invitation.status = 'declined'
             invitation.save()
+        else:
+            return HttpResponseBadRequest('Invalid invitation action.')
         return redirect('invitation-list')
 
 
 class RSVPSubmitView(LoginRequiredMixin, View):
     def post(self, request, event_pk):
-        event = get_object_or_404(Event, pk=event_pk)
+        event = get_object_or_404(get_accessible_events(request.user), pk=event_pk)
         rsvp, _ = RSVP.objects.get_or_create(event=event, user=request.user)
         form = RSVPForm(request.POST, instance=rsvp)
         if form.is_valid():

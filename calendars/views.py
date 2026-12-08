@@ -1,13 +1,22 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.urls import reverse_lazy
-from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
+from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
 from rest_framework import generics, permissions
 
 from calendars.forms import CalendarCreateForm, CalendarEditForm
 from calendars.models import Category, SharedCalendar
 from calendars.serializers import SharedCalendarSerializer
+from common.mixins import OwnerRequiredMixin, OwnerOrModeratorRequiredMixin
 from common.permissions import IsOwnerOrReadOnly
-from common.mixins import OwnerRequiredMixin
+
+
+def get_accessible_calendars(user):
+    public_qs = SharedCalendar.objects.filter(is_public=True)
+    if user.is_authenticated:
+        owned_qs = SharedCalendar.objects.filter(owner=user)
+        member_qs = SharedCalendar.objects.filter(members=user)
+        return (public_qs | owned_qs | member_qs).distinct()
+    return public_qs
 
 
 class CalendarListView(ListView):
@@ -45,6 +54,9 @@ class CalendarDetailView(DetailView):
     template_name = 'calendars/calendar-detail.html'
     context_object_name = 'calendar'
 
+    def get_queryset(self):
+        return get_accessible_calendars(self.request.user)
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         context['events'] = self.object.events.order_by('start_time')
@@ -73,17 +85,20 @@ class CalendarUpdateView(LoginRequiredMixin, OwnerRequiredMixin, UpdateView):
         return reverse_lazy('calendar-detail', kwargs={'pk': self.object.pk})
 
 
-class CalendarDeleteView(LoginRequiredMixin, OwnerRequiredMixin, DeleteView):
+class CalendarDeleteView(LoginRequiredMixin, OwnerOrModeratorRequiredMixin, DeleteView):
     model = SharedCalendar
     template_name = 'calendars/calendar-delete.html'
     success_url = reverse_lazy('calendar-list')
+    moderator_permission = 'calendars.delete_sharedcalendar'
 
 
 # API
 class CalendarListCreateAPIView(generics.ListCreateAPIView):
-    queryset = SharedCalendar.objects.all()
     serializer_class = SharedCalendarSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly]
+
+    def get_queryset(self):
+        return get_accessible_calendars(self.request.user)
 
     def perform_create(self, serializer):
         calendar = serializer.save(owner=self.request.user)
@@ -91,7 +106,8 @@ class CalendarListCreateAPIView(generics.ListCreateAPIView):
 
 
 class CalendarDetailAPIView(generics.RetrieveUpdateDestroyAPIView):
-    queryset = SharedCalendar.objects.all()
     serializer_class = SharedCalendarSerializer
     permission_classes = [permissions.IsAuthenticatedOrReadOnly, IsOwnerOrReadOnly]
 
+    def get_queryset(self):
+        return get_accessible_calendars(self.request.user)
