@@ -76,9 +76,9 @@
             {% endif %}
 
             <h5 class="fw-bold mb-3">Shared With Me</h5>
-            {% if user.member_calendars.all %}
+            {% if user.joined_calendars.all %}
                 <div class="list-group shadow-sm">
-                    {% for calendar in user.member_calendars.all %}
+                    {% for calendar in user.joined_calendars.all %}
                         {% if calendar.owner != user %}
                             <a href="{% url 'calendar-detail' calendar.pk %}"
                                class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
