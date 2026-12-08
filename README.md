@@ -95,7 +95,7 @@ shared-calendar/
 | `CustomUser` (extends `AbstractUser`) | accounts | Unique email on top of the built-in user |
 | `UserProfile` | accounts | One-to-one with the user: bio, avatar, city, email notification flag |
 | `Category` | calendars | Name and colour used for calendar badges |
-| `SharedCalendar` | calendars | Title, description, public/featured flags, owner, category and members |
+| `SharedCalendar` | calendars | Title, description, public flags, owner, category and members |
 | `Tag` | events | Label for events |
 | `Event` | events | Title, description, location, start/end time, calendar, creator and tags |
 | `CalendarInvitation` | invitations | Sender, invitee and status (pending / accepted / declined) |
