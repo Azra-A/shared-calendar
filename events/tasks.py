@@ -13,11 +13,12 @@ def send_upcoming_event_reminders():
     now = timezone.now()
     upcoming_events = Event.objects.filter(
         start_time__gte=now,
-        start_time__lte=now + timedelta(hours=24),
+        start_time__lte=now + timedelta(minutes=30),
     ).select_related('calendar', 'calendar__owner').prefetch_related('calendar__members')
 
     sent_count = 0
     for event in upcoming_events:
+        local_start = timezone.localtime(event.start_time)
         recipients = set(event.calendar.members.all())
         recipients.add(event.calendar.owner)
 
@@ -27,11 +28,11 @@ def send_upcoming_event_reminders():
                 continue
 
             send_mail(
-                subject=f'Upcoming Event Reminder: {event.title}',
+                subject=f'Reminder: {event.title} starts in less than 30 minutes',
                 message=(
                     f'Hi {user.username},\n\n'
                     f'Reminder: "{event.title}" on calendar "{event.calendar.title}" '
-                    f'starts at {event.start_time:%Y-%m-%d %H:%M}.'
+                    f'starts at {local_start:%Y-%m-%d %H:%M}.'
                 ),
                 from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],

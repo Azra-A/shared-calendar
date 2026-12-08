@@ -32,10 +32,15 @@ class LoginForm(AuthenticationForm):
 
 class ProfileEditForm(forms.ModelForm):
     username = forms.CharField(disabled=True, required=False, label='Username')
+    email = forms.EmailField(
+        required=True,
+        label='Email',
+        widget=forms.EmailInput(attrs={'placeholder': 'you@example.com'}),
+    )
 
     class Meta:
         model = UserProfile
-        fields = ('username', 'bio', 'city', 'avatar', 'email_notifications')
+        fields = ('username', 'email', 'bio', 'city', 'avatar', 'email_notifications')
         labels = {
             'bio': 'About You',
             'city': 'City',
@@ -51,3 +56,22 @@ class ProfileEditForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if self.instance and self.instance.user_id:
             self.fields['username'].initial = self.instance.user.username
+            self.fields['email'].initial = self.instance.user.email
+
+    def clean_email(self):
+        email = self.cleaned_data['email'].strip()
+        qs = CustomUser.objects.filter(email__iexact=email)
+        if self.instance and self.instance.user_id:
+            qs = qs.exclude(pk=self.instance.user_id)
+        if qs.exists():
+            raise forms.ValidationError('An account with this email already exists.')
+        return email
+
+    def save(self, commit=True):
+        profile = super().save(commit=False)
+        user = profile.user
+        user.email = self.cleaned_data['email']
+        if commit:
+            user.save(update_fields=['email'])
+            profile.save()
+        return profile

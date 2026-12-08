@@ -130,7 +130,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Europe/Sofia'
 
 USE_I18N = True
 
@@ -186,5 +186,9 @@ CELERY_BEAT_SCHEDULE = {
     'cleanup-old-declined-invitations': {
         'task': 'invitations.tasks.cleanup_old_declined_invitations',
         'schedule': crontab(hour=0, minute=0),
+    },
+    'send-upcoming-event-reminders': {
+        'task': 'events.tasks.send_upcoming_event_reminders',
+        'schedule': crontab(minute='*/30'),
     },
 }
